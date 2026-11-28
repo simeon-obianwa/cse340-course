@@ -1,10 +1,23 @@
+import { body, validationResult } from 'express-validator';
 import {
     getAllCategories,
     getCategoryDetails,
-    getCategoriesByServiceProjectId,
-    updateCategoryAssignments
+    getCategoriesByProjectId,
+    updateCategoryAssignments,
+    createCategory,
+    updateCategory
 } from '../models/categories.js';
 import { getProjectsByCategoryId, getProjectDetails } from '../models/projects.js';
+
+// Define validation and sanitization rules for category forms
+const categoryValidation = [
+    body('name')
+        .trim()
+        .notEmpty()
+        .withMessage('Category name is required')
+        .isLength({ min: 3, max: 100 })
+        .withMessage('Category name must be between 3 and 100 characters')
+];
 
 const showCategoriesPage = async (req, res, next) => {
     try {
@@ -37,6 +50,74 @@ const showCategoryDetailsPage = async (req, res, next) => {
     }
 };
 
+const showNewCategoryForm = async (req, res) => {
+    const title = 'Add New Category';
+
+    res.render('new-category', { title });
+};
+
+const processNewCategoryForm = async (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        errors.array().forEach((error) => {
+            req.flash('error', error.msg);
+        });
+
+        return res.redirect('/new-category');
+    }
+
+    try {
+        const { name } = req.body;
+        const categoryId = await createCategory(name);
+
+        req.flash('success', 'Category added successfully!');
+        res.redirect(`/category/${categoryId}`);
+    } catch (error) {
+        next(error);
+    }
+};
+
+const showEditCategoryForm = async (req, res, next) => {
+    try {
+        const categoryId = req.params.id;
+        const categoryDetails = await getCategoryDetails(categoryId);
+
+        if (!categoryDetails) {
+            const err = new Error('Category Not Found');
+            err.status = 404;
+            return next(err);
+        }
+
+        const title = 'Edit Category';
+        res.render('edit-category', { title, categoryDetails });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const processEditCategoryForm = async (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        errors.array().forEach((error) => {
+            req.flash('error', error.msg);
+        });
+
+        return res.redirect(`/edit-category/${req.params.id}`);
+    }
+
+    try {
+        const categoryId = req.params.id;
+        const { name } = req.body;
+
+        await updateCategory(categoryId, name);
+
+        req.flash('success', 'Category updated successfully!');
+        res.redirect(`/category/${categoryId}`);
+    } catch (error) {
+        next(error);
+    }
+};
+
 const showAssignCategoriesForm = async (req, res, next) => {
     try {
         const projectId = req.params.projectId;
@@ -49,7 +130,7 @@ const showAssignCategoriesForm = async (req, res, next) => {
         }
 
         const categories = await getAllCategories();
-        const assignedCategories = await getCategoriesByServiceProjectId(projectId);
+        const assignedCategories = await getCategoriesByProjectId(projectId);
 
         const title = 'Assign Categories to Project';
 
@@ -70,7 +151,6 @@ const processAssignCategoriesForm = async (req, res, next) => {
         const projectId = req.params.projectId;
         const selectedCategoryIds = req.body.categoryIds || [];
 
-        // Ensure selectedCategoryIds is an array even when 0 or 1 checkbox is selected
         const categoryIdsArray = Array.isArray(selectedCategoryIds)
             ? selectedCategoryIds
             : [selectedCategoryIds];
@@ -86,6 +166,11 @@ const processAssignCategoriesForm = async (req, res, next) => {
 export {
     showCategoriesPage,
     showCategoryDetailsPage,
+    showNewCategoryForm,
+    processNewCategoryForm,
+    showEditCategoryForm,
+    processEditCategoryForm,
     showAssignCategoriesForm,
-    processAssignCategoriesForm
+    processAssignCategoriesForm,
+    categoryValidation
 };
