@@ -148,6 +148,8 @@ footer {
 
 .form-group input[type="text"],
 .form-group input[type="email"],
+.form-group input[type="date"],
+.form-group select,
 .form-group textarea {
     width: 100%;
     max-width: 100%;
@@ -157,6 +159,7 @@ footer {
     font-family: inherit;
     font-size: 1rem;
     color: var(--text-color);
+    background-color: var(--white);
     box-sizing: border-box;
 }
 
@@ -167,6 +170,8 @@ footer {
 
 .form-group input[type="text"]:focus-visible,
 .form-group input[type="email"]:focus-visible,
+.form-group input[type="date"]:focus-visible,
+.form-group select:focus-visible,
 .form-group textarea:focus-visible {
     outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
