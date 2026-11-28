@@ -2,9 +2,11 @@ import { body, validationResult } from 'express-validator';
 import {
     getAllProjects,
     getProjectDetails,
-    createProject
+    createProject,
+    updateProject
 } from '../models/projects.js';
 import { getAllOrganizations } from '../models/organizations.js';
+import { getCategoriesByProjectId } from '../models/categories.js';
 
 // Define validation and sanitization rules for service project form
 const projectValidation = [
@@ -50,8 +52,10 @@ const showProjectDetailsPage = async (req, res, next) => {
             return next(err);
         }
 
+        const categories = await getCategoriesByProjectId(projectId);
         const title = 'Project Details';
-        res.render('project', { title, projectDetails });
+
+        res.render('project', { title, project: projectDetails, categories });
     } catch (error) {
         next(error);
     }
@@ -72,20 +76,16 @@ const processNewProjectForm = async (req, res) => {
     // Check for validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        // Loop through validation errors and flash them
         errors.array().forEach((error) => {
             req.flash('error', error.msg);
         });
 
-        // Redirect back to the new project form
         return res.redirect('/new-project');
     }
 
-    // Extract form data from req.body
     const { title, description, location, date, organizationId } = req.body;
 
     try {
-        // Create the new project in the database
         const newProjectId = await createProject(title, description, location, date, organizationId);
 
         req.flash('success', 'New service project created successfully!');
@@ -97,10 +97,56 @@ const processNewProjectForm = async (req, res) => {
     }
 };
 
+const showEditProjectForm = async (req, res, next) => {
+    try {
+        const projectId = req.params.id;
+        const projectDetails = await getProjectDetails(projectId);
+
+        if (!projectDetails) {
+            const err = new Error('Project Not Found');
+            err.status = 404;
+            return next(err);
+        }
+
+        const organizations = await getAllOrganizations();
+        const title = 'Edit Service Project';
+
+        res.render('edit-project', { title, projectDetails, organizations });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const processEditProjectForm = async (req, res, next) => {
+    // Check for validation errors
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        errors.array().forEach((error) => {
+            req.flash('error', error.msg);
+        });
+
+        return res.redirect(`/edit-project/${req.params.id}`);
+    }
+
+    try {
+        const projectId = req.params.id;
+        const { title, description, location, date, organizationId } = req.body;
+
+        await updateProject(projectId, title, description, location, date, organizationId);
+
+        req.flash('success', 'Service project updated successfully!');
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        next(error);
+    }
+};
+
 export {
     showProjectsPage,
     showProjectDetailsPage,
     showNewProjectForm,
     processNewProjectForm,
+    showEditProjectForm,
+    processEditProjectForm,
     projectValidation
 };

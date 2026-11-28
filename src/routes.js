@@ -15,6 +15,8 @@ import {
     showProjectDetailsPage,
     showNewProjectForm,
     processNewProjectForm,
+    showEditProjectForm,
+    processEditProjectForm,
     projectValidation
 } from './controllers/projects.js';
 import {
@@ -43,6 +45,10 @@ router.post('/edit-organization/:id', organizationValidation, processEditOrganiz
 // New project routes
 router.get('/new-project', showNewProjectForm);
 router.post('/new-project', projectValidation, processNewProjectForm);
+
+// Edit project routes
+router.get('/edit-project/:id', showEditProjectForm);
+router.post('/edit-project/:id', projectValidation, processEditProjectForm);
 
 // Assign categories to project routes
 router.get('/assign-categories/:projectId', showAssignCategoriesForm);
