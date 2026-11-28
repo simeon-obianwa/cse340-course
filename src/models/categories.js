@@ -44,8 +44,46 @@ const getCategoriesByProjectId = async (projectId) => {
     return result.rows;
 };
 
+/*
+ * Assigns a single category to a service project in the many-to-many join table.
+ * @param {string|number} categoryId - The ID of the category to assign.
+ * @param {string|number} projectId - The ID of the service project.
+ */
+const assignCategoryToProject = async (categoryId, projectId) => {
+    const query = `
+        INSERT INTO public.project_category (category_id, project_id)
+        VALUES ($1, $2);
+    `;
+
+    await db.query(query, [categoryId, projectId]);
+};
+
+/*
+ * Replaces all category assignments for a given service project.
+ * @param {string|number} projectId - The ID of the service project.
+ * @param {Array<string|number>} categoryIds - Array of category IDs to assign.
+ */
+const updateCategoryAssignments = async (projectId, categoryIds) => {
+    // First, remove existing category assignments for the project
+    const deleteQuery = `
+        DELETE FROM public.project_category
+        WHERE project_id = $1;
+    `;
+    await db.query(deleteQuery, [projectId]);
+
+    // Next, add the new category assignments
+    for (const categoryId of categoryIds) {
+        await assignCategoryToProject(categoryId, projectId);
+    }
+
+    if (process.env.ENABLE_SQL_LOGGING === 'true') {
+        console.log('Updated category assignments for project ID:', projectId);
+    }
+};
+
 export {
     getAllCategories,
     getCategoryDetails,
-    getCategoriesByProjectId
+    getCategoriesByProjectId,
+    updateCategoryAssignments
 };

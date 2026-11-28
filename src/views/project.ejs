@@ -36,6 +36,7 @@
                 <% } else { %>
                     <p>No categories assigned to this project.</p>
                     <% } %>
+                        <p><a href="/assign-categories/<%= project.project_id %>">Edit Categories</a></p>
         </section>
     </main>
     <%- include('partials/footer') %>
