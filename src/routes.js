@@ -32,7 +32,10 @@ import {
 } from './controllers/categories.js';
 import {
     showUserRegistrationForm,
-    processUserRegistrationForm
+    processUserRegistrationForm,
+    showLoginForm,
+    processLoginForm,
+    processLogout
 } from './controllers/users.js';
 import { testErrorPage } from './controllers/errors.js';
 
@@ -74,6 +77,11 @@ router.post('/assign-categories/:projectId', processAssignCategoriesForm);
 // User registration routes
 router.get('/register', showUserRegistrationForm);
 router.post('/register', processUserRegistrationForm);
+
+// User login routes
+router.get('/login', showLoginForm);
+router.post('/login', processLoginForm);
+router.get('/logout', processLogout);
 
 // Detail page routes
 router.get('/organization/:id', showOrganizationDetailsPage);
