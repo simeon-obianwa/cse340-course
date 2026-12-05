@@ -30,6 +30,10 @@ import {
     processAssignCategoriesForm,
     categoryValidation
 } from './controllers/categories.js';
+import {
+    showUserRegistrationForm,
+    processUserRegistrationForm
+} from './controllers/users.js';
 import { testErrorPage } from './controllers/errors.js';
 
 const router = express.Router();
@@ -66,6 +70,10 @@ router.post('/edit-category/:id', categoryValidation, processEditCategoryForm);
 // Assign categories to project routes
 router.get('/assign-categories/:projectId', showAssignCategoriesForm);
 router.post('/assign-categories/:projectId', processAssignCategoriesForm);
+
+// User registration routes
+router.get('/register', showUserRegistrationForm);
+router.post('/register', processUserRegistrationForm);
 
 // Detail page routes
 router.get('/organization/:id', showOrganizationDetailsPage);
