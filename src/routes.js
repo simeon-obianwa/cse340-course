@@ -38,7 +38,8 @@ import {
     processLogout,
     requireLogin,
     requireRole,
-    showDashboard
+    showDashboard,
+    showUsersPage
 } from './controllers/users.js';
 import { testErrorPage } from './controllers/errors.js';
 
@@ -88,6 +89,9 @@ router.get('/logout', processLogout);
 
 // Protected dashboard route
 router.get('/dashboard', requireLogin, showDashboard);
+
+// Admin users list route
+router.get('/users', requireRole('admin'), showUsersPage);
 
 // Detail page routes
 router.get('/organization/:id', showOrganizationDetailsPage);

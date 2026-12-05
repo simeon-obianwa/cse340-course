@@ -258,3 +258,25 @@ button[type="submit"]:focus-visible {
     background-color: #d1ecf1;
     border-color: #bee5eb;
 }
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+}
+
+.users-table th,
+.users-table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid #d1d5db;
+}
+
+.users-table th {
+    background-color: #0056b3;
+    color: #ffffff;
+}
+
+.users-table tr:nth-child(even) {
+    background-color: #f8fafc;
+}
