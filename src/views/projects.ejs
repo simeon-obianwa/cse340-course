@@ -3,31 +3,25 @@
         <h1>
             <%= title %>
         </h1>
-        <p>Check out our upcoming service projects and get involved:</p>
-        <p><a href="/new-project">Add a New Service Project</a></p>
 
-        <ul>
-            <% projects.forEach(function(project) { %>
-                <% const formattedDate=new Date(project.date || project.project_date).toLocaleDateString('en-US', {
-                    year: 'numeric' , month: 'long' , day: 'numeric' }); %>
-                    <li style="margin-bottom: 20px;">
-                        <strong>
-                            <%= formattedDate %>:
-                                <a href="/project/<%= project.project_id %>">
-                                    <%= project.title %>
-                                </a>
-                                (<a href="/organization/<%= project.organization_id %>">
-                                    <%= project.organization_name %>
-                                </a>)
-                        </strong>
-                        <br>
-                        <em>Location:</em>
-                        <%= project.location %>
-                            <p>
-                                <%= project.description %>
-                            </p>
-                    </li>
-                    <% }); %>
+        <h2>Upcoming Service Projects</h2>
+        <ul class="projects-list">
+            <% projects.forEach(project=> { %>
+                <li>
+                    <%= new Date(project.date).toLocaleDateString('en-US', { month: 'long' , day: 'numeric' ,
+                        year: 'numeric' }) %>:
+                        <a href="/project/<%= project.project_id %>">
+                            <%= project.title %>
+                        </a>
+                        (<a href="/organization/<%= project.organization_id %>">
+                            <%= project.organization_name %>
+                        </a>)
+                </li>
+                <% }); %>
         </ul>
+
+        <% if (user && user.role_name==='admin' ) { %>
+            <p><a href="/new-project">Add New Service Project</a></p>
+            <% } %>
     </main>
     <%- include('partials/footer') %>

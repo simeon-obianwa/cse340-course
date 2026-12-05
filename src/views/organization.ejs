@@ -5,12 +5,13 @@
         </h1>
 
         <h2>
-            <%= organizationDetails.name %>
-                <p><a href="/edit-organization/<%= organizationDetails.organization_id %>">Edit Organization</a></p>
+            <%= organization.name %>
         </h2>
-        <img src="/images/<%= organizationDetails.logo_filename %>" alt="<%= organizationDetails.name %> logo">
+        <img src="/images/<%= organization.logo_filename %>" alt="<%= organization.name %> logo">
 
-        <p>Description: <%= organizationDetails.description %>
+        <p>Description: <%= organization.description %>
+        </p>
+        <p>Contact Email: <%= organization.contact_email %>
         </p>
 
         <h3>Service Projects</h3>
@@ -19,7 +20,11 @@
                 <li><a href="/project/<%= project.project_id %>">
                         <%= project.title %>
                     </a></li>
-                <% }) %>
+                <% }); %>
         </ul>
+
+        <% if (user && user.role_name==='admin' ) { %>
+            <p><a href="/edit-organization/<%= organization.organization_id %>">Edit Organization</a></p>
+            <% } %>
     </main>
     <%- include('partials/footer') %>
