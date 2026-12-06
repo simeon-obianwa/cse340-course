@@ -44,7 +44,12 @@ const showCategoryDetailsPage = async (req, res, next) => {
         const projects = await getProjectsByCategoryId(categoryId);
         const title = 'Category Details';
 
-        res.render('category', { title, categoryDetails, projects });
+        res.render('category', {
+            title,
+            category: categoryDetails,
+            categoryDetails,
+            projects
+        });
     } catch (error) {
         next(error);
     }
