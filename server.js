@@ -1,5 +1,4 @@
-import dotenv from 'dotenv';
-dotenv.config();
+import 'dotenv/config';
 
 import express from 'express';
 import { fileURLToPath } from 'url';
@@ -9,14 +8,14 @@ import { testConnection } from './src/models/db.js';
 import router from './src/routes.js';
 import flash from './src/middleware/flash.js';
 
-// To define the application environment
+// Define the application environment
 const NODE_ENV = process.env.NODE_ENV?.toLowerCase() || 'production';
 
-// To define the port number the server will listen on
+// Define the port number the server will listen on
 const PORT = process.env.PORT || 3000;
 
 // Session secret from environment variables
-const SESSION_SECRET = process.env.SESSION_SECRET;
+const SESSION_SECRET = process.env.SESSION_SECRET || 'cse340-dev-secret';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,7 +27,7 @@ app.use(session({
     secret: SESSION_SECRET,
     resave: false,
     saveUninitialized: true,
-    cookie: { maxAge: 60 * 60 * 1000 } // Session expires after 1 hour of inactivity
+    cookie: { maxAge: 60 * 60 * 1000 } 
 }));
 
 // Use flash message middleware
@@ -102,12 +101,22 @@ app.use((err, req, res, next) => {
     res.status(status).render(`errors/${template}`, context);
 });
 
-app.listen(PORT, async () => {
+const startServer = async () => {
     try {
         await testConnection();
-        console.log(`Server is running at http://127.0.0.1:${PORT}`);
-        console.log(`Environment: ${NODE_ENV}`);
+
+        const server = app.listen(PORT, () => {
+            console.log(`Server is running at http://127.0.0.1:${PORT}`);
+            console.log(`Environment: ${NODE_ENV}`);
+        });
+
+        server.on('error', (error) => {
+            console.error('HTTP server error:', error);
+        });
     } catch (error) {
         console.error('Error connecting to the database:', error);
+        process.exit(1);
     }
-});
+};
+
+startServer();

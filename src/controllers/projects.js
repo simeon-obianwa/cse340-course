@@ -3,7 +3,10 @@ import {
     getAllProjects,
     getProjectDetails,
     createProject,
-    updateProject
+    updateProject,
+    addVolunteer,
+    removeVolunteer,
+    isUserVolunteering
 } from '../models/projects.js';
 import { getAllOrganizations } from '../models/organizations.js';
 import { getCategoriesByProjectId } from '../models/categories.js';
@@ -53,9 +56,17 @@ const showProjectDetailsPage = async (req, res, next) => {
         }
 
         const categories = await getCategoriesByProjectId(projectId);
+        const isVolunteering = req.session && req.session.user
+            ? await isUserVolunteering(req.session.user.user_id, projectId)
+            : false;
         const title = 'Project Details';
 
-        res.render('project', { title, project: projectDetails, categories });
+        res.render('project', {
+            title,
+            project: projectDetails,
+            categories,
+            isVolunteering
+        });
     } catch (error) {
         next(error);
     }
@@ -141,6 +152,45 @@ const processEditProjectForm = async (req, res, next) => {
     }
 };
 
+const processVolunteerProject = async (req, res, next) => {
+    try {
+        const projectId = req.params.id;
+        const projectDetails = await getProjectDetails(projectId);
+
+        if (!projectDetails) {
+            const err = new Error('Project Not Found');
+            err.status = 404;
+            return next(err);
+        }
+
+        const userId = req.session.user.user_id;
+        await addVolunteer(userId, projectId);
+
+        req.flash('success', 'Thank you for volunteering for this project!');
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        next(error);
+    }
+};
+
+const processUnvolunteerProject = async (req, res, next) => {
+    try {
+        const projectId = req.params.id;
+        const userId = req.session.user.user_id;
+
+        await removeVolunteer(userId, projectId);
+        req.flash('success', 'You have been removed as a volunteer for this project.');
+
+        if (req.query.redirect === 'dashboard') {
+            return res.redirect('/dashboard');
+        }
+
+        res.redirect(`/project/${projectId}`);
+    } catch (error) {
+        next(error);
+    }
+};
+
 export {
     showProjectsPage,
     showProjectDetailsPage,
@@ -148,5 +198,7 @@ export {
     processNewProjectForm,
     showEditProjectForm,
     processEditProjectForm,
+    processVolunteerProject,
+    processUnvolunteerProject,
     projectValidation
 };

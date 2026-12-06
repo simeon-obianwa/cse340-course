@@ -17,6 +17,8 @@ import {
     processNewProjectForm,
     showEditProjectForm,
     processEditProjectForm,
+    processVolunteerProject,
+    processUnvolunteerProject,
     projectValidation
 } from './controllers/projects.js';
 import {
@@ -65,6 +67,10 @@ router.post('/new-project', requireRole('admin'), projectValidation, processNewP
 // Edit project routes (admin only)
 router.get('/edit-project/:id', requireRole('admin'), showEditProjectForm);
 router.post('/edit-project/:id', requireRole('admin'), projectValidation, processEditProjectForm);
+
+// Project volunteer routes (authenticated users only)
+router.get('/project/:id/volunteer', requireLogin, processVolunteerProject);
+router.get('/project/:id/unvolunteer', requireLogin, processUnvolunteerProject);
 
 // New category routes (admin only)
 router.get('/new-category', requireRole('admin'), showNewCategoryForm);
