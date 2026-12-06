@@ -104,3 +104,14 @@ CREATE TABLE public.users (
     role_id INTEGER REFERENCES public.roles(role_id),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+
+-- Project Volunteers Junction Table (Many-to-Many relationship between users and projects)
+CREATE TABLE IF NOT EXISTS public.project_volunteers (
+    user_id INT NOT NULL,
+    project_id INT NOT NULL,
+    volunteered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_project_volunteers PRIMARY KEY (user_id, project_id),
+    CONSTRAINT fk_volunteer_user FOREIGN KEY (user_id) REFERENCES public.users(user_id) ON DELETE CASCADE,
+    CONSTRAINT fk_volunteer_project FOREIGN KEY (project_id) REFERENCES public.service_project(project_id) ON DELETE CASCADE
+);
