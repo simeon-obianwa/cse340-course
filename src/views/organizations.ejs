@@ -4,20 +4,28 @@
             <%= title %>
         </h1>
 
-        <p>Here are a few of our partner organizations:</p>
-        <ul class="organizations-list">
-            <% organizations.forEach(organization=> { %>
-                <li>
-                    <img src="/images/<%= organization.logo_filename %>" alt="<%= organization.name %> logo">
-                    <strong><a href="/organization/<%= organization.organization_id %>">
-                            <%= organization.name %>
-                        </a></strong>: <%= organization.contact_email %>
-                </li>
+        <h2>
+            <%= organization.name %>
+        </h2>
+        <img src="/images/<%= organization.logo_filename || 'placeholder-logo.png' %>"
+            alt="<%= organization.name %> logo" onerror="this.onerror=null;this.src='/images/placeholder-logo.png';">
+
+        <p>Description: <%= organization.description %>
+        </p>
+        <p>Contact Email: <%= organization.contact_email %>
+        </p>
+
+        <h3>Service Projects</h3>
+        <ul>
+            <% projects.forEach(project=> { %>
+                <li><a href="/project/<%= project.project_id %>">
+                        <%= project.title %>
+                    </a></li>
                 <% }); %>
         </ul>
 
         <% if (user && user.role_name==='admin' ) { %>
-            <p><a href="/new-organization">Add New Organization</a></p>
+            <p><a href="/edit-organization/<%= organization.organization_id %>">Edit Organization</a></p>
             <% } %>
     </main>
     <%- include('partials/footer') %>
