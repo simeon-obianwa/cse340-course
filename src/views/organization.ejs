@@ -7,7 +7,8 @@
         <h2>
             <%= organization.name %>
         </h2>
-        <img src="/images/<%= organization.logo_filename %>" alt="<%= organization.name %> logo">
+        <img src="/images/<%= organization.logo_filename || 'placeholder-logo.png' %>"
+            alt="<%= organization.name %> logo" onerror="this.onerror=null;this.src='/images/placeholder-logo.png';">
 
         <p>Description: <%= organization.description %>
         </p>
